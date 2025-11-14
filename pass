@@ -1,0 +1,114 @@
+import javax.swing.; 
+import java.awt.; 
+import java.awt.event.; 
+import java.io.;
+import java.text.SimpleDateFormat;
+import java.util.Date; 
+import java.util.Random;
+public class ParkingPassGenerator extends JFrame { 
+private JTextField eventNameField, dateField, vehicleField, ownerField; private JTextArea 
+passArea; 
+private JButton generateButton, saveButton, clearButton;
+public ParkingPassGenerator() {
+ setTitle("Event Parking Pass Generator");
+ setSize(600, 500);
+ setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+ setLocationRelativeTo(null);
+ setLayout(new BorderLayout(10, 10));
+ // Part 2: Input Panel Setup
+ JPanel inputPanel = new JPanel(new GridLayout(4, 2, 10, 10));
+ inputPanel.setBorder(BorderFactory.createTitledBorder("Enter Event Details"));
+ inputPanel.add(new JLabel("Event Name:"));
+ eventNameField = new JTextField();
+ inputPanel.add(eventNameField);
+ inputPanel.add(new JLabel("Event Date (YYYY-MM-DD):"));
+ dateField = new JTextField(new SimpleDateFormat("yyyy-MM-dd").format(new Date()));
+ inputPanel.add(dateField);
+inputPanel.add(new JLabel("Vehicle Number:"));
+ vehicleField = new JTextField();
+ inputPanel.add(vehicleField);
+ inputPanel.add(new JLabel("Owner Name:"));
+ ownerField = new JTextField();
+ inputPanel.add(ownerField);
+ add(inputPanel, BorderLayout.NORTH);
+ // Part 3: Output and Button Panels
+ passArea = new JTextArea();
+ passArea.setFont(new Font("Monospaced", Font.PLAIN, 14));
+ passArea.setEditable(false);
+ add(new JScrollPane(passArea), BorderLayout.CENTER);
+ JPanel buttonPanel = new JPanel();
+ generateButton = new JButton("Generate Pass");
+ saveButton = new JButton("Save as File");
+ clearButton = new JButton("Clear");
+ buttonPanel.add(generateButton);
+ buttonPanel.add(saveButton);
+ buttonPanel.add(clearButton);
+ add(buttonPanel, BorderLayout.SOUTH);
+ // Attach button actions
+ generateButton.addActionListener(e -> generatePass());
+ saveButton.addActionListener(e -> savePass());
+ clearButton.addActionListener(e -> clearFields());
+} 
+// Part 4: Core Logic
+private void generatePass() {
+ String eventName = eventNameField.getText().trim();
+ String date = dateField.getText().trim();
+ String vehicle = vehicleField.getText().trim();
+ String owner = ownerField.getText().trim();
+if (eventName.isEmpty() || date.isEmpty() || vehicle.isEmpty() || owner.isEmpty()) {
+ JOptionPane.showMessageDialog(this, "Please fill in all fields.", "Missing Information", 
+JOptionPane.WARNING_MESSAGE);
+ return;
+ }
+ String passID = "PASS-" + (1000 + new Random().nextInt(9000));
+ String generatedDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new 
+Date());
+ String pass = String.format(
+ "=====================================\n" +
+ " EVENT PARKING PASS\n" +
+ "=====================================\n" +
+ "Pass ID : %s\n" +
+ "Event Name : %s\n" +
+ "Event Date : %s\n" +
+ "Owner Name : %s\n" +
+ "Vehicle No. : %s\n" +
+ "Issued On : %s\n" +
+ "-------------------------------------\n" +
+ " VALID FOR EVENT ENTRY ONLY\n" +
+ "=====================================\n",
+ passID, eventName, date, owner, vehicle, generatedDate
+ );
+ passArea.setText(pass);
+}
+private void savePass() {
+ if (passArea.getText().isEmpty()) {
+ JOptionPane.showMessageDialog(this, "No pass to save. Please generate one first.", 
+"Error", JOptionPane.ERROR_MESSAGE);
+ return;
+ }
+ JFileChooser fileChooser = new JFileChooser();
+ fileChooser.setDialogTitle("Save Parking Pass");
+ fileChooser.setSelectedFile(new File("ParkingPass.txt"));
+ int userSelection = fileChooser.showSaveDialog(this);
+ if (userSelection == JFileChooser.APPROVE_OPTION) {
+File fileToSave = fileChooser.getSelectedFile();
+ try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileToSave))) {
+ writer.write(passArea.getText());
+ 
+ JOptionPane.showMessageDialog(this, "Parking pass saved successfully!");
+ } catch (IOException ex) {
+ JOptionPane.showMessageDialog(this, "Error saving file: " + ex.getMessage());
+ }
+ }
+}
+private void clearFields() {
+ eventNameField.setText("");
+ dateField.setText(new SimpleDateFormat("yyyy-MM-dd").format(new Date()));
+ vehicleField.setText("");
+ ownerField.setText("");
+ passArea.setText("");
+}
+public static void main(String[] args) {
+ SwingUtilities.invokeLater(() -> new ParkingPassGenerator().setVisible(true));
+}
+}
